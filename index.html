@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patna Smart Tutor | Theme 4 Solver</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8f9fa;
+            --text: #1e3a8a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h1 { text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 25px; font-size: 0.9em; }
+
+        /* Data Impact Dashboard Styling */
+        .dashboard {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .dashboard table { width: 100%; font-size: 0.85em; }
+        .savings { color: #10b981; font-weight: bold; }
+
+        /* Upload Section */
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            padding: 40px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #1d4ed8; transform: translateY(-2px); }
+        button:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        #resultArea { margin-top: 25px; }
+        .pdf-link { display: block; text-align: center; margin-top: 15px; color: var(--primary); font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📚 Patna Smart Tutor</h1>
+    <p class="subtitle">Theme 4: Bridging Resource Scarcity with AI</p>
+
+    <div class="dashboard">
+        <strong>📊 Data Preservation Metric</strong>
+        <table>
+            <tr><td>Original Video:</td><td align="right">500 MB</td></tr>
+            <tr><td>Distilled Notes:</td><td align="right" class="savings">5 MB (99% Saved)</td></tr>
+        </table>
+    </div>
+
+    <div class="upload-box" onclick="document.getElementById('videoFile').click()">
+        <p id="fileLabel">Click to select lesson video (MP4)</p>
+        <input type="file" id="videoFile" hidden accept="video/mp4">
+    </div>
+
+    <button id="processBtn" onclick="processLesson()">✨ DISTILL LESSON</button>
+
+    <div id="resultArea">
+        <p id="status" style="text-align:center; font-style:italic;"></p>
+        <div id="summaryText" style="background:#fff; padding:15px; border-radius:10px; font-size:0.95em; line-height:1.6;"></div>
+        <a id="pdfDownload" class="pdf-link" style="display:none;" target="_blank">📥 DOWNLOAD OFFLINE NOTES (PDF)</a>
+    </div>
+</div>
+
+<script>
+    async function processLesson() {
+        const fileInput = document.getElementById('videoFile');
+        const btn = document.getElementById('processBtn');
+        const status = document.getElementById('status');
+        const summaryDiv = document.getElementById('summaryText');
+        const pdfLink = document.getElementById('pdfDownload');
+
+        if (!fileInput.files[0]) return alert("Please select a video file first!");
+
+        // Update UI for processing
+        btn.disabled = true;
+        status.innerText = "Distilling locally to save family data... Please wait.";
+        summaryDiv.innerText = "";
+        pdfLink.style.display = "none";
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/process-video/', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.summary) {
+                status.innerText = "✅ Analysis Complete!";
+                summaryDiv.innerText = data.summary;
+                pdfLink.href = data.pdf_url;
+                pdfLink.style.display = "block";
+            }
+        } catch (error) {
+            status.innerText = "❌ Connection failed. Ensure your FastAPI server is running.";
+            btn.disabled = false;
+        }
+    }
+
+    // Update label when file is selected
+    document.getElementById('videoFile').onchange = function() {
+        document.getElementById('fileLabel').innerText = "Selected: " + this.files[0].name;
+    };
+</script>
+
+</body>
+</html>
